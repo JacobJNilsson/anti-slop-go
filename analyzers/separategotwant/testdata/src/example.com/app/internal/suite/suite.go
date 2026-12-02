@@ -16,16 +16,21 @@ type Item struct {
 	Count int
 }
 
-// Stored reads the value under test. It takes the testing value, so it
-// stops the test from inside an expression.
-func Stored(t *testing.T, name string) Item {
-	t.Helper()
+// items holds the items that Create stores, by name.
+var items = map[string]Item{}
 
-	return Item{Name: name, Count: 3}
+// Create stores the value under test and returns it. It takes the
+// testing value, so it stops the test from inside an expression.
+func Create(t *testing.T, name string) Item {
+	t.Helper()
+	item := Item{Name: name, Count: 3}
+	items[name] = item
+
+	return item
 }
 
 // AssertItem asserts on the result of a call that takes the testing
 // value. The reader of the assertion sees no value at all.
 func AssertItem(t *testing.T, name string) {
-	require.Equal(t, Item{Name: name, Count: 3}, Stored(t, name)) // want `calls a helper that takes a testing value`
+	require.Equal(t, Item{Name: name, Count: 3}, Create(t, name)) // want `calls a helper that takes a testing value`
 }

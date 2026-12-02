@@ -11,5 +11,5 @@ import (
 // Nobody edits a generated file to bind a value to a variable, so a
 // report here has no reader who can act on it.
 func TestGenerated(t *testing.T) {
-	require.Equal(t, buildItem("boot"), storedRoutes(t, "boot"))
+	require.Equal(t, buildItem("boot"), createRoute(t, "boot"))
 }
