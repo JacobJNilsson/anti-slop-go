@@ -9,20 +9,25 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// Item is the value the helper reads.
+// Item is the value the helper stores.
 type Item struct {
 	Name  string
 	Count int
 }
 
-// Stored reads the value under test.
-func Stored(t *testing.T, name string) Item {
-	t.Helper()
+// items holds the items that Create stores, by name.
+var items = map[string]Item{}
 
-	return Item{Name: name, Count: 3}
+// Create stores the value under test and returns it.
+func Create(t *testing.T, name string) Item {
+	t.Helper()
+	item := Item{Name: name, Count: 3}
+	items[name] = item
+
+	return item
 }
 
 // AssertItem holds the rejected form in production code.
 func AssertItem(t *testing.T, name string) {
-	require.Equal(t, Item{Name: name, Count: 3}, Stored(t, name))
+	require.Equal(t, Item{Name: name, Count: 3}, Create(t, name))
 }

@@ -2,6 +2,10 @@
 // package carry the assertions, and this file carries the helpers they
 // call. The rule reads test files only, so no line of this file
 // reports, and the assertion at the end of the file pins that.
+//
+// Each helper that the rejected cases call acts: it changes a
+// package-level variable. A helper that only reads may later stay
+// inside an assertion, so these helpers must not read only.
 package a
 
 import (
@@ -16,35 +20,51 @@ type Item struct {
 	Count int
 }
 
-// storedRoutes is the helper the rule rejects inline. It takes the
-// testing value, so it stops the test from inside an expression.
-func storedRoutes(t *testing.T, name string) Item {
+// routes holds the items that createRoute stores, by name.
+var routes = map[string]Item{}
+
+// rowCount holds the number of rows that the insert helpers added.
+var rowCount int
+
+// failures holds the messages that recordFailure recorded.
+var failures []string
+
+// createRoute is the helper the rule rejects inline. It takes the
+// testing value, so it stops the test from inside an expression, and it
+// stores the item it returns.
+func createRoute(t *testing.T, name string) Item {
 	t.Helper()
 	if name == "" {
 		t.Fatal("no name")
 	}
 
-	return Item{Name: name, Count: 3}
+	item := Item{Name: name, Count: 3}
+	routes[name] = item
+
+	return item
 }
 
-// countRows takes the interface form of the testing value. The rule
+// insertRows takes the interface form of the testing value. The rule
 // reads testing.TB beside the three pointer types.
-func countRows(tb testing.TB) int {
+func insertRows(tb testing.TB) int {
 	tb.Helper()
+	rowCount++
 
 	return 3
 }
 
-// benchRows takes the benchmark form of the testing value.
-func benchRows(b *testing.B) int {
+// insertBenchRows takes the benchmark form of the testing value.
+func insertBenchRows(b *testing.B) int {
 	b.Helper()
+	rowCount++
 
 	return 3
 }
 
-// fuzzRows takes the fuzz form of the testing value.
-func fuzzRows(f *testing.F) int {
+// insertFuzzRows takes the fuzz form of the testing value.
+func insertFuzzRows(f *testing.F) int {
 	f.Helper()
+	rowCount++
 
 	return 3
 }
@@ -55,13 +75,15 @@ func subTest(t *testing.T) *testing.T {
 	return t
 }
 
-// failMessage builds the failure message of an assertion. It takes the
-// testing value, so it can stop the test from inside the message
-// arguments of the assertion.
-func failMessage(t *testing.T) string {
+// recordFailure records and returns the failure message of an
+// assertion. It takes the testing value, so it can stop the test from
+// inside the message arguments of the assertion.
+func recordFailure(t *testing.T) string {
 	t.Helper()
+	message := "the store holds another item"
+	failures = append(failures, message)
 
-	return "the store holds another item"
+	return message
 }
 
 // wrap takes the result of another call and no testing value. The rule
@@ -77,5 +99,5 @@ func buildItem(name string) Item { return Item{Name: name, Count: 3} }
 // test files only, so this line carries no want comment and must stay
 // clean.
 func AssertItem(t *testing.T, name string) {
-	require.Equal(t, buildItem(name), storedRoutes(t, name))
+	require.Equal(t, buildItem(name), createRoute(t, name))
 }

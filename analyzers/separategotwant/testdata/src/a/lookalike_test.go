@@ -11,13 +11,13 @@ import (
 // another import path. The rule resolves the import path of the call,
 // so no line of this file reports.
 func TestLookalikeRequire(t *testing.T) {
-	require.Equal(t, buildItem("boot"), storedRoutes(t, "boot"))
+	require.Equal(t, buildItem("boot"), createRoute(t, "boot"))
 }
 
 // The lookalike of go-cmp carries the name of the one function the rule
 // reads.
 func TestLookalikeDiff(t *testing.T) {
-	if diff := cmp.Diff(buildItem("boot"), storedRoutes(t, "boot")); diff != "" {
+	if diff := cmp.Diff(buildItem("boot"), createRoute(t, "boot")); diff != "" {
 		t.Errorf("Item mismatch (-want +got):\n%s", diff)
 	}
 }
